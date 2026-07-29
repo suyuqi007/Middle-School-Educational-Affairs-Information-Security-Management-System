@@ -4,6 +4,13 @@ target/
 !**/src/test/**/target/
 .kotlin
 
+### 运行时产物（H2 数据库/日志/备份）###
+data/
+out/
+*.log
+*.mv.db
+*.trace.db
+
 ### IntelliJ IDEA ###
 .idea/modules.xml
 .idea/jarRepositories.xml
