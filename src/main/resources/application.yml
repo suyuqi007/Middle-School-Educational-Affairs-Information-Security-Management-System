@@ -1,0 +1,56 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /school-security
+
+spring:
+  application:
+    name: school-security-system
+  datasource:
+    # 开发环境默认使用 H2（文件模式，重启数据不丢失）；生产切换为下方 MySQL 配置
+    url: jdbc:h2:file:./data/school-security;MODE=MySQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+    # --- MySQL 8.0 示例 ---
+    # url: jdbc:mysql://localhost:3306/school_security?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    # driver-class-name: com.mysql.cj.jdbc.Driver
+    # username: root
+    # password: ${DB_PASSWORD}
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+
+app:
+  jwt:
+    # 生产环境务必通过环境变量 APP_JWT_SECRET 注入
+    secret: ${APP_JWT_SECRET:c2Nob29sLXNlY3VyaXR5LXN5c3RlbS1qd3QtaHMyNTYtc2VjcmV0LWtleS0yMDI2}
+    expire-seconds: 7200            # 令牌默认有效期 2 小时
+    score-max-issued-age-seconds: 1800  # 成绩等高敏接口：令牌签发时间窗口（30 分钟）
+  crypto:
+    # AES-256-GCM 密钥材料（服务端经 SHA-256 派生 32 字节密钥）；生产环境通过环境变量 APP_CRYPTO_AES_KEY 注入
+    aes-key: ${APP_CRYPTO_AES_KEY:school-security-aes-256-gcm-demo-key-2026}
+  security:
+    captcha-required: true          # 是否强制登录验证码
+    captcha-fail-threshold: 3       # 失败 N 次后强制验证码（captcha-required=false 时生效）
+    lock-fail-threshold: 5          # 失败 N 次后锁定账号
+    lock-minutes: 30                # 锁定时长（分钟）
+    idempotency-ttl-seconds: 120    # 幂等键有效期
+    permission-cache-seconds: 300   # 权限缓存 TTL（5 分钟）
+
+logging:
+  level:
+    com.school.security: info
